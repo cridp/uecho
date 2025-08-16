@@ -859,7 +859,7 @@ bool uecho_message_parsepacket(uEchoMessage* msg, uEchoDatagramPacket* dgmPkt)
     return false;
 
   uecho_message_setsourceaddress(msg, uecho_socket_datagram_packet_getlocaladdress(dgmPkt));
-  uecho_message_setsourceaddress(msg, uecho_socket_datagram_packet_getremoteaddress(dgmPkt));
+  uecho_message_setdestinationaddress(msg, uecho_socket_datagram_packet_getremoteaddress(dgmPkt));
 
   return true;
 }
@@ -997,7 +997,7 @@ bool uecho_message_set(uEchoMessage* msg, uEchoMessage* srcMsg)
     if (!srcProp)
       continue;
     prop = uecho_property_copy(srcProp);
-    if (!srcProp)
+    if (!prop)
       continue;
     uecho_message_addproperty(msg, prop);
   }
