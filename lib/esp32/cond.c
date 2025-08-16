@@ -12,7 +12,11 @@
 #include <uecho/util/mutex.h>
 
 #include "freertos/FreeRTOS.h"
-#include "freertos/semphr.h"
+
+#include "freertos/event_groups.h"
+
+#define UECHO_COND_BIT (1UL << 0UL)
+
 
 /****************************************
  * uecho_cond_new
@@ -27,8 +31,8 @@ uEchoCond* uecho_cond_new(void)
   if (!cond)
     return NULL;
 
-  cond->sem = xSemaphoreCreateBinary();
-  if (cond->sem == NULL) {
+  cond->event_group = xEventGroupCreate();
+  if (cond->event_group == NULL) {
     free(cond);
     return NULL;
   }
@@ -45,7 +49,7 @@ bool uecho_cond_delete(uEchoCond* cond)
   if (!cond)
     return false;
 
-  vSemaphoreDelete(cond->sem);
+  vEventGroupDelete(cond->event_group);
   free(cond);
 
   return true;
@@ -64,12 +68,17 @@ bool uecho_cond_wait(uEchoCond* cond, uEchoMutex* mutex, uint32_t timeout_ms)
   uecho_mutex_unlock(mutex);
 
   TickType_t ticks_to_wait = (timeout_ms == 0) ? portMAX_DELAY : pdMS_TO_TICKS(timeout_ms);
-  bool ret = (xSemaphoreTake(cond->sem, ticks_to_wait) == pdTRUE);
+  EventBits_t bits = xEventGroupWaitBits(
+      cond->event_group,
+      UECHO_COND_BIT,
+      pdTRUE, // Clear the bit on exit
+      pdFALSE, // Wait for any bit (we only have one)
+      ticks_to_wait);
 
   // Re-lock the mutex after waking up
   uecho_mutex_lock(mutex);
 
-  return ret;
+  return ((bits & UECHO_COND_BIT) != 0);
 }
 
 /****************************************
@@ -81,5 +90,6 @@ bool uecho_cond_signal(uEchoCond* cond)
   if (!cond)
     return false;
 
-  return (xSemaphoreGive(cond->sem) == pdTRUE);
+  BaseType_t ret = xEventGroupSetBits(cond->event_group, UECHO_COND_BIT);
+  return (ret == pdPASS);
 }

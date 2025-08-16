@@ -18,6 +18,7 @@
 #elif defined(__ESP32__)
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "freertos/event_groups.h"
 #else
 #include <pthread.h>
 #endif
@@ -36,7 +37,7 @@ typedef struct UEchoCond {
 #if defined(WIN32)
   HANDLE condId;
 #elif defined(__ESP32__)
-  SemaphoreHandle_t sem;
+  EventGroupHandle_t event_group;
 #else
   pthread_cond_t condId;
 #endif
