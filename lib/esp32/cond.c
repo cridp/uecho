@@ -12,9 +12,11 @@
 #include <uecho/util/mutex.h>
 
 #include "freertos/FreeRTOS.h"
+
 #include "freertos/event_groups.h"
 
 #define UECHO_COND_BIT (1UL << 0UL)
+
 
 /****************************************
  * uecho_cond_new
@@ -66,7 +68,6 @@ bool uecho_cond_wait(uEchoCond* cond, uEchoMutex* mutex, uint32_t timeout_ms)
   uecho_mutex_unlock(mutex);
 
   TickType_t ticks_to_wait = (timeout_ms == 0) ? portMAX_DELAY : pdMS_TO_TICKS(timeout_ms);
-
   EventBits_t bits = xEventGroupWaitBits(
       cond->event_group,
       UECHO_COND_BIT,

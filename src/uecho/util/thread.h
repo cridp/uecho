@@ -37,7 +37,7 @@ extern "C" {
 
 #if defined(__ESP32__)
 #define UECHO_THREAD_STACK_SIZE 8192
-#define UECHO_THREAD_PRIORITY 5
+#define UECHO_THREAD_PRIORITY 3
 #endif
 /****************************************
  * Data Type
